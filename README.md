@@ -1,59 +1,53 @@
 # SURF dose model
 
-[![DOI](https://zenodo.org/badge/1419442022.svg)](https://doi.org/10.5281/zenodo.23375193)
+Companion simulation code for **Urine as an alternative flush medium for portable toilets: Acid stabilization, bacterial inactivation, and predictive modelling**.
 
-Model code and data for estimating the acid dose that stabilizes stored urine with citric acid or white vinegar, developed for the stabilized-urine recirculating flush (SURF) concept for mobile urine-diverting toilets.
+SURF (stabilized urine reuse for flushing) is a proposed configuration for portable urine-diverting toilets. This repository models pH, urea and total ammonia nitrogen (TAN) during 13 days of urine storage (days 1–14) with citric acid or white vinegar. The storage data comprise one reactor per treatment and three analytical replicates. The two acid series used separately collected urine pools.
 
-The model couples urea-hydrolysis kinetics to a charge balance, so that pH is calculated from the acid dose rather than prescribed. It reproduces the 13-day storage experiments and estimates the minimum stabilizing dose (MSD) between the tested doses.
+**Revision status:** November 29 simulation pipeline, prepared for repository update. The original numerical model and data are preserved. The coupled model currently uses a day-14 pH criterion of 5.0, whereas the revised manuscript specifies 4.2. See `VALIDATION.md` before citing or archiving this package as the final manuscript version.
 
 ## Contents
 
-| File | What it does | Output |
-|---|---|---|
-| `step1_data_foundation.py` | Measured pH, urea and TAN (days 1 to 14, mean and SD, n = 3) for both acids and four doses each | Data summary and plots of the measured curves |
-| `step2_urease_kinetics.py` | Urea-hydrolysis kinetics driven by the measured pH | Fitted urea parameters and R² |
-| `step3_ammonia_nitrogen.py` | TAN formation and nitrogen budget | Fitted TAN parameters and nitrogen balance |
-| `step4_titration_v2.py` | Charge-balance model of pH versus acid dose, with sensitivity analysis | Tables S3 and S4 values; `Fig6_dose_pH.png` / `.pdf` |
-| `step5_dose_optimisation.py` | Coupled model run over a range of doses; MSD estimate | MSD and OSD values; `Fig7_model_dose.png` / `.pdf` |
-| `run_on_colab.ipynb` | Runs all steps in Google Colab | All of the above |
+| File | Purpose |
+|---|---|
+| `step1_data_foundation.py` | Embedded measured pH, urea and TAN means and SDs; measured curves |
+| `step2_urease_kinetics.py` | Urea kinetics fitted using measured pH |
+| `step3_ammonia_nitrogen.py` | TAN kinetics and partial nitrogen accounting |
+| `step4_titration_v2.py` | Charge balance, day-1 pH predictions and sensitivity analysis |
+| `step5_pH_prediction.py` | Latest day-1 pH figure design (manuscript Fig 7; legacy filename `Fig6_dose_pH`) |
+| `step6_dose_optimisation.py` | Coupled dose model and latest urea retention figure (manuscript Fig 8; legacy filename `Fig7_model_dose`) |
+| `run_on_colab.ipynb` | Notebook running the six steps in order |
+| `check_thresholds.py` | Reproduce the two threshold scenarios without modifying the model |
+| `reference_figures/` | Original PNG and TIFF figures supplied in the November 29 archive |
+| `VALIDATION.md` | Verification results and unresolved discrepancies |
 
-Each step imports the earlier ones, so keep all files in the same folder.
+## Run locally
 
-## How to run
+Keep the scripts together in one directory. Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0 and Matplotlib 3.10.8 were used for the threshold check. Install dependencies and run the following commands from the repository root:
 
-**Google Colab:** open `run_on_colab.ipynb` from this repository in Colab and run all cells.
-
-**On your own computer (Python 3.9 or newer):**
-
+```sh
+python -m pip install -r requirements.txt
+python step1_data_foundation.py
+python step2_urease_kinetics.py
+python step3_ammonia_nitrogen.py
+python step4_titration_v2.py
+python step5_pH_prediction.py
+python step6_dose_optimisation.py
+python check_thresholds.py
 ```
-pip install -r requirements.txt
-python step5_dose_optimisation.py
-```
 
-Any step can be run on its own in the same way. Tested with Python 3.13, NumPy 2.5, SciPy 1.18 and Matplotlib 3.11.
+Close plot windows to continue if using an interactive desktop backend. Step 4 produces an older diagnostic pH figure; step 5 overwrites its PNG with the revised design and also writes a TIFF. The PDF from step 4 retains the older design. Step 6 writes PNG, TIFF and PDF files. File numbers in the scripts predate the current manuscript numbering. The supplied reference figures are kept separately from regenerated outputs. Step 5 attempts system font installation if Arial is missing; install Arial or Liberation Sans in advance if this is unsuitable for your environment. Arial is preferred for matching the original figure typography.
 
-## Fitted parameters
+## Google Colab
 
-The fitted parameters are fixed in the code (`PINNED` in steps 2 and 3, `CONS_PARAMS` in step 5), so results are identical on every machine. Set `REFIT = True` in steps 2 and 3 to repeat the fitting.
+Open `run_on_colab.ipynb` and run all cells. If testing the ZIP before uploading to GitHub, upload and extract the package into the Colab runtime, then change the working directory to the extracted repository root. The notebook clones the public repository only if the local scripts are not already present.
 
-## Applying the model to other urine
+## Parameters and use with other urine compositions
 
-The kinetic parameters were fitted to urine from one group of donors stored at 22–25 °C. Temperature is not a model input. To estimate the MSD for other conditions:
+Default kinetic parameter values are pinned in steps 2 and 3. Step 6 also uses pinned acid-loss parameters. The model is calibrated, not independently validated. To adapt the model, replace the storage data, reassess urine composition and acid stock concentrations, refit the kinetic and acid-loss parameters, and check the pH criterion, dilution treatment and predictive performance against independent storage data. Changing `REFIT` alone does not recalibrate all components. Temperature is not an explicit model input. Step 5 contains fixed rounded plotting values for the original dataset; regenerate those inputs from step 4 for a different dataset.
 
-1. Replace the measured data in `step1_data_foundation.py` with results from a storage test of the local urine (pH, urea and TAN over the storage period, with an undosed control).
-2. Set `REFIT = True` in `step2_urease_kinetics.py` and `step3_ammonia_nitrogen.py`.
-3. Update the acid stock concentration in step 1 if a different acid strength is used.
-4. Run `step5_dose_optimisation.py`. The MSD criterion is set by `PH_CRIT` in step 5.
+The experimentally tested stabilizing doses (TSDs) are 3.75% v/v citric acid and 15% v/v white vinegar. The model estimates are not experimentally validated doses. No uncertainty intervals are assigned in this version.
 
-Estimates outside the tested dose range, or for urine very different from the original, should be checked with a storage test.
+## Citation and license
 
-## How to cite
-
-If you use this code, please cite the article and the archived version of this repository:
-
-- [Article citation to be added after publication]
-- Ul Rahman, S. (2026). SURF dose model (v1.0.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.23375194
-
-## License
-
-Code: MIT License (see `LICENSE`).
+Cite the manuscript when published and the matching archived repository version. The earlier archive is https://doi.org/10.5281/zenodo.23375194; it is not the archive of this updated package. Code is distributed under the existing MIT License (`LICENSE`).
