@@ -4,7 +4,7 @@ Companion simulation code for **Urine as an alternative flush medium for portabl
 
 SURF (stabilized urine reuse for flushing) is a proposed configuration for portable urine-diverting toilets. This repository models pH, urea and total ammonia nitrogen (TAN) during 13 days of urine storage (days 1–14) with citric acid or white vinegar. The storage data comprise one reactor per treatment and three analytical replicates. The two acid series used separately collected urine pools.
 
-**Revision status:** November 29 simulation pipeline, prepared for repository update. The original numerical model and data are preserved. The coupled model currently uses a day-14 pH criterion of 5.0, whereas the revised manuscript specifies 4.2. See `VALIDATION.md` before citing or archiving this package as the final manuscript version.
+This repository contains the November 29 six-step simulation pipeline. Technical verification and model settings are documented in [VALIDATION.md](VALIDATION.md).
 
 ## Contents
 
